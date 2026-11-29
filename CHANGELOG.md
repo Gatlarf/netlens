@@ -7,6 +7,9 @@ The version is `<major.minor from VERSION>.<commits since VERSION last changed>`
 ### Added
 - ★ **Trial keys from the website**: a 30-day trial key of the full version can be requested on codeshrimp.com. It works once per installation: after one trial key (or the built-in trial) this installation refuses any other trial key, also after a restored backup. A trial key gets a 7-day grace period instead of 30 days. Every installation has an **installation ID** (Settings → Licence, with a Copy button); a trial key is made for one ID and is refused on any other installation, so it cannot be shared.
 
+### Changed
+- A new installation no longer offers a trial by itself: the "Start the free 30-day trial" button is gone. Whoever wants the paid features requests a trial key on codeshrimp.com/trial. Installations that already started a trial keep it.
+
 ### Fixed
 - Installing a key that ended long ago now says "this licence key has expired" instead of "not a valid key".
 
