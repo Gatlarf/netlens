@@ -14,7 +14,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 
-from app import asklog, engineer, forecast, incidents, insights, anomaly, relevance, reports
+from app import askcards, asklog, engineer, forecast, incidents, insights, anomaly, relevance, reports
 from app.insights import complete  # noqa: F401 - re-exported for the tests
 
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
@@ -493,6 +493,7 @@ def _ask_model(conn, question: str, names: list[str], now, ask) -> dict | None:
     hide = redact or (lambda t: t)
     messages = [{"role": "system", "content": system_prompt()}, {"role": "user", "content": hide(question)}]
     used: list[str] = []
+    seen: list[tuple[str, dict]] = []         # (tool, result) for the cards
     nudged = {"json": False, "tool": False, "retry": False}
     for _ in range(MAX_STEPS + 3):
         try:
@@ -519,7 +520,7 @@ def _ask_model(conn, question: str, names: list[str], now, ask) -> dict | None:
                     messages += [{"role": "assistant", "content": json.dumps({"answer": text})},
                                  {"role": "user", "content": "You have not tried: " + ", ".join(left) + ". If one of them could hold the answer, call it now with the right args; if none can, repeat your answer."}]
                     continue
-            return {"answer": redact.restore(text) if redact else text, "source": "model", "tools": used}
+            return {"answer": redact.restore(text) if redact else text, "source": "model", "tools": used, "_results": seen}
         tool = doc.get("tool")
         if not isinstance(tool, str) or tool not in TOOLS or len(used) >= MAX_STEPS:         # a model may send anything, also a list (not hashable)
             return None
@@ -529,13 +530,15 @@ def _ask_model(conn, question: str, names: list[str], now, ask) -> dict | None:
             result = TOOLS[tool][0](conn, _restore_args(doc.get("args"), redact), now)
         finally:
             _FOR_MODEL.reset(token)
+        seen.append((tool, result))
         text = hide(json.dumps(result, default=str))[:MAX_RESULT]
         messages += [{"role": "assistant", "content": json.dumps({"tool": tool, "args": doc.get("args") or {}})}, {"role": "user", "content": "Result of " + tool + ":\n" + text}]
     return None
 
 
-def answer(conn: sqlite3.Connection, question: str, now: datetime | None = None, ask=None, mode: str = "auto", scope: str = "all") -> dict[str, Any]:
+def answer(conn: sqlite3.Connection, question: str, now: datetime | None = None, ask=None, mode: str = "auto", scope: str = "all", visual: bool | None = None) -> dict[str, Any]:
     """`scope`: "important" (only the always-on and infrastructure devices, and network problems) or "all" (every device).
+    `visual`: add small cards (askcards) built from the tool results; None follows the switch in Insights settings (on by default). They cost no model tokens.
     `mode`: "auto" (the language model when one is connected, else the built-in logic), "rules" (the built-in logic only) or "model" (the language model, with the built-in logic as the fallback)."""
     token = _SCOPE.set("important" if scope == "important" else "all")
     try:
@@ -543,6 +546,11 @@ def answer(conn: sqlite3.Connection, question: str, now: datetime | None = None,
     finally:
         _SCOPE.reset(token)
     got["scope"] = scope
+    results = got.pop("_results", [])
+    if (insights.visual_wanted(conn) if visual is None else visual) and results:
+        cards = askcards.build(results)
+        if cards:
+            got["cards"] = cards
     asklog.record(conn, question, got)                  # what could not be answered is kept for the administrator
     return got
 
@@ -567,7 +575,7 @@ def _answer(conn, question: str, now, ask, mode: str) -> dict[str, Any]:
                           "who changed what, what is connected to what, maintenance, versions and updates, or one device by name. Pick one below, or connect a language model for free-form questions." + (" Did you mean: " + " / ".join(suggest(question)) + "?" if suggest(question) else ""),
                 "source": "rules", "tools": [], "understood": False, "fell_back": fell_back}
     result = TOOLS[tool][0](conn, args, now)
-    return {"answer": render(tool, result), "source": "rules", "tools": [tool], "fell_back": fell_back}
+    return {"answer": render(tool, result), "source": "rules", "tools": [tool], "fell_back": fell_back, "_results": [(tool, result)]}
 
 
 from app import ask_data, ask_extra, ask_more  # noqa: E402 - the other questions register themselves into the tables above

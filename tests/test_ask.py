@@ -202,3 +202,35 @@ def test_stopped_windows_services_can_be_asked_for(conn):
     assert a["tools"] == ["health"] and "Backup Agent on nas" in a["answer"]
     hm.evaluate(conn, mid, 1, "nas", [sentinel], "2026-11-01T11:05:00Z")            # it runs again: nothing is listed any more
     assert "No automatic Windows service has stopped" in ask.answer(conn, "any stopped services?", NOW)["answer"]
+
+
+def test_visual_answers_are_cards_built_from_the_data(conn):
+    from app import insights
+    a = ask.answer(conn, "What is wrong right now?", NOW)
+    kinds = [c["type"] for c in a["cards"]]
+    assert kinds[0] == "stats" and a["cards"][0]["items"][0] == {"label": "Online", "value": "2 of 3", "tone": "bad"}
+    off = ask.answer(conn, "which devices are offline", NOW)
+    assert any(c["type"] in ("list", "table") for c in off.get("cards", []))
+    # the switch: off means no cards, on is the default; asking never costs a model call for them
+    insights.set_visual_wanted(conn, False)
+    assert "cards" not in ask.answer(conn, "What is wrong right now?", NOW)
+    insights.set_visual_wanted(conn, True)
+    assert "cards" in ask.answer(conn, "What is wrong right now?", NOW)
+    assert "cards" not in ask.answer(conn, "What is wrong right now?", NOW, visual=False)
+
+
+def test_cards_from_a_model_answer_use_the_real_results_and_stay_small(conn):
+    replies = iter([json.dumps({"tool": "search_devices", "args": {"online": False}}), json.dumps({"answer": "The printer is offline."})])
+    a = ask.answer(conn, "which devices are offline", NOW, ask=lambda m: next(replies))
+    assert a["source"] == "model"
+    table = next(c for c in a["cards"] if c["type"] == "table")
+    assert table["rows"] == [["printer", "", "192.168.1.30", "offline"]] and table["more"] == 0 and "_results" not in a
+
+
+def test_card_builders_cut_long_lists_and_survive_odd_results():
+    from app import askcards
+    many = {"offline": [{"name": f"d{i}", "last_seen": "2026-11-01T10:00:00Z", "always_on": True} for i in range(20)]}
+    card = askcards.build([("offline_now", many)])[0]
+    assert len(card["items"]) == askcards.MAX_ROWS and card["more"] == 12
+    assert askcards.build([("offline_now", {"error": "x"}), ("nonsense", {}), ("health", {"metric": "service_stopped"}), ("device", {"proxy_sites": []})]) == []
+    assert askcards.build([("availability", {"days": 7, "summary": {}, "least_available": [{"name": "x" * 500, "availability_pct": 90, "outages": 1, "down": "1h"}]})])[-1]["items"][0]["label"].endswith("…")

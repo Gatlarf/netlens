@@ -2,6 +2,11 @@
 
 The version is `<major.minor from VERSION>.<commits since VERSION last changed>` (`contrib/version.sh`). Each heading below is a release: it covers every build from that number up to the next heading. A leading ★ marks a notable change; those are what the "What's new" popup shows after an update. Netlens reads this file for Settings → About → Changelog, so keep the format (`## 0.2.N — date`, `### Added|Changed|Fixed`, `- ★ **Title**: text`).
 
+## 0.4.481 — 2026-12-02
+
+### Added
+- ★ **Visual answers in Ask**: under the sentences, an answer now shows small cards made from the same data: numbers (online, health score), bars (availability, response times, disks, memory, temperature), short lists (what is offline, needs attention, incidents) and a device table. They are built by Netlens, not written by the language model, so they cost no extra tokens and cannot contain an invented number. Long lists show eight rows and "+ N more". Switch them off under Insights → "Show visual answers" to keep answers to text.
+
 ## 0.4.477 — 2026-11-25
 
 ### Added

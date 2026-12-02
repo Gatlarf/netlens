@@ -41,7 +41,10 @@ def test_overview_ask_identify_and_settings(client, monkeypatch):
     assert body["unknown_devices"][0]["id"] == 1 and body["incidents"][0]["title"].startswith("nas")
     assert body["predictions"] == {"disks": [], "memory": []}
     answer = c.post("/api/insights/ask", json={"question": "what is wrong right now?"}, headers=AUTH).json()
-    assert answer["source"] == "rules" and "nas" in answer["answer"]
+    assert answer["source"] == "rules" and "nas" in answer["answer"] and answer["cards"][0]["type"] == "stats"
+    assert c.put("/api/insights/settings", json={"visual": False}, headers=AUTH).json()["visual_wanted"] is False
+    assert "cards" not in c.post("/api/insights/ask", json={"question": "what is wrong right now?"}, headers=AUTH).json()
+    assert c.put("/api/insights/settings", json={"visual": True}, headers=AUTH).json()["visual_wanted"] is True
     assert c.get("/api/insights/identify/1", headers=AUTH).json()["device_id"] == 1
     assert c.get("/api/insights/identify/99", headers=AUTH).status_code == 404
     assert c.get("/api/insights/postmortem/99", headers=AUTH).status_code == 404

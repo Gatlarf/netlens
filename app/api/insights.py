@@ -166,6 +166,7 @@ async def get_postmortem(run_id: int, words: bool = False, conn=Depends(get_conn
 
 class SettingsBody(BaseModel):
     llm: bool | None = None
+    visual: bool | None = None
 
 
 @router.put("/insights/settings")
@@ -173,6 +174,8 @@ def put_settings(body: SettingsBody, conn=Depends(get_conn)) -> dict:
     _allowed(conn)
     if body.llm is not None:
         insights.set_llm_wanted(conn, body.llm)
+    if body.visual is not None:
+        insights.set_visual_wanted(conn, body.visual)
     return _overview(conn)["status"]
 
 

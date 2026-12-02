@@ -15,6 +15,7 @@ from app.db import get_setting, set_setting
 
 log = logging.getLogger(__name__)
 LLM_KEY = "insights.llm"
+VISUAL_KEY = "insights.visual"
 
 
 def allowed(conn: sqlite3.Connection) -> bool:
@@ -27,6 +28,15 @@ def llm_wanted(conn: sqlite3.Connection) -> bool:
 
 def set_llm_wanted(conn: sqlite3.Connection, on: bool) -> None:
     set_setting(conn, LLM_KEY, "1" if on else "0")
+
+
+def visual_wanted(conn: sqlite3.Connection) -> bool:
+    """Show small cards (numbers, bars, lists) under the answers of Ask. On by default; they are built from the data and cost no model tokens."""
+    return get_setting(conn, VISUAL_KEY) != "0"
+
+
+def set_visual_wanted(conn: sqlite3.Connection, on: bool) -> None:
+    set_setting(conn, VISUAL_KEY, "1" if on else "0")
 
 
 def llm_ready(conn: sqlite3.Connection) -> bool:
@@ -59,4 +69,4 @@ def complete(conn: sqlite3.Connection, system: str, user: str, names: list[str] 
 
 
 def status(conn: sqlite3.Connection) -> dict:
-    return {"allowed": allowed(conn), "llm_wanted": llm_wanted(conn), "llm_ready": llm_ready(conn), "llm_configured": bool(engineer.settings(conn)["url"])}
+    return {"allowed": allowed(conn), "llm_wanted": llm_wanted(conn), "visual_wanted": visual_wanted(conn), "llm_ready": llm_ready(conn), "llm_configured": bool(engineer.settings(conn)["url"])}
