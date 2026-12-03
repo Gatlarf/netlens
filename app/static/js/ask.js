@@ -2,7 +2,7 @@
 // model when one is connected, with names anonymised first). The answer opens in a small panel under the box; nothing is changed by a question.
 import { post } from "./api.js";
 import { h, clear } from "./util.js";
-import { renderCards } from "./askcards.js";
+import { renderCards, renderFollowups } from "./askcards.js";
 
 const readFlag = (key, fallback) => { try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; } };
 
@@ -28,7 +28,7 @@ export function initAsk() {
     try {
       const mode = readFlag("netlens.ask.mode", "auto");
       const res = await post("/api/insights/ask", { question, mode: ["auto", "rules", "model"].includes(mode) ? mode : "auto", include_all: readFlag("netlens.ask.all", "0") === "1" });
-      body = [h("p", { class: "ask-a" }, res.answer), renderCards(res.cards),
+      body = [h("p", { class: "ask-a" }, res.answer), renderCards(res.cards), renderFollowups(res.followups, (q) => { input.value = q; form.requestSubmit(); }),
         h("p", { class: "hint" }, res.source === "model" ? `Answered by the language model from: ${(res.tools || []).join(", ") || "its own knowledge of the question"}.` : res.fell_back ? "The language model could not answer this one; the built-in logic answered." : "Answered by the built-in logic, from the numbers.")];
     } catch (err) {
       body = [h("p", { class: "error", role: "alert" }, err.message || "Could not answer.")];

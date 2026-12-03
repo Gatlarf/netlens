@@ -2,6 +2,14 @@
 
 The version is `<major.minor from VERSION>.<commits since VERSION last changed>` (`contrib/version.sh`). Each heading below is a release: it covers every build from that number up to the next heading. A leading ★ marks a notable change; those are what the "What's new" popup shows after an update. Netlens reads this file for Settings → About → Changelog, so keep the format (`## 0.2.N — date`, `### Added|Changed|Fixed`, `- ★ **Title**: text`).
 
+## 0.4.483 — 2026-12-03
+
+### Added
+- **Next-question buttons in Ask**: when an answer shows a machine with a full disk, high memory or a busy processor, a button under it asks the obvious next question ("What is using the disk space on X?") with one click.
+
+### Fixed
+- Ask no longer ends an answer with an offer such as "I can check what is using the space if you want", which could not be answered. The language model is told to look it up straight away with the tools for disk space, processor and memory use.
+
 ## 0.4.482 — 2026-12-03
 
 ### Added

@@ -258,3 +258,15 @@ def test_a_reading_over_time_gets_a_graph_card_and_the_model_never_sees_the_poin
         return next(replies)
     a = ask.answer(conn, "how full is the printer disk", NOW, ask=model)
     assert any(c["type"] == "graph" for c in a["cards"]) and not any("_graph" in m or "points" in m for m in seen)
+
+
+def test_a_full_disk_comes_with_a_button_that_asks_what_uses_the_space(conn):
+    from app import askcards
+    r = {"metric": "disk_pct", "values": [{"device": "nas", "label": "/", "latest": 93.2}, {"device": "cam1", "label": "/", "latest": 80}, {"device": "x", "label": "/", "latest": 1}]}
+    assert askcards.followups([("metric", r)]) == ["What is using the disk space on nas?", "What is using the disk space on cam1?"]
+    assert askcards.followups([("metric", {"metric": "mem_pct", "values": [{"device": "nas"}]})]) == ["What is using the memory on nas?"]
+    assert askcards.followups([("overview", {})]) == []
+    # the buttons are questions that really reach the tools that can answer them
+    assert ask.route("What is using the disk space on nas?", ["nas"], conn)[0] == "storage_use"
+    assert ask.route("What is using the memory on nas?", ["nas"], conn)[0] == "host_activity"
+    assert "Never end with an offer" in ask.system_prompt()

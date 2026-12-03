@@ -1077,3 +1077,5 @@ details.exposure-item > :not(summary), .config-change > :not(summary) { margin-l
 .ac-legend i { width: 10px; height: 3px; border-radius: 2px; }
 .ac-legend span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ac-legend b { color: var(--muted); font-weight: 500; }
+.ac-next { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.ac-next .btn { font-size: 0.8rem; padding: 3px 10px; text-align: left; overflow-wrap: anywhere; }

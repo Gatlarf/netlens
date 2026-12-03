@@ -1,7 +1,7 @@
 import { get, post, put, patch, del } from "../api.js";
 import { h, clear, toast, timeAgo, fmtTime, isAdmin } from "../util.js";
 import { pageHead } from "../ui.js";
-import { renderCards } from "../askcards.js";
+import { renderCards, renderFollowups } from "../askcards.js";
 import { boardPage } from "../layout_cards.js";
 import { showCauses } from "../cards/causes.js";
 import { cascade } from "../cards/cascade.js";
@@ -60,6 +60,8 @@ export async function render(container) {
         out.appendChild(h("p", { class: "ins-text" }, res.answer));
         const cards = renderCards(res.cards);
         if (cards) out.appendChild(cards);
+        const next = renderFollowups(res.followups, ask);
+        if (next) out.appendChild(next);
         out.appendChild(h("p", { class: "hint" }, res.source === "model" ? `Answered by the language model from: ${res.tools.join(", ") || "its own knowledge of the question"}.`
           : res.fell_back ? "The language model could not answer this one; the built-in logic answered." : "Answered by the built-in logic, from the numbers."));
       } catch (err) { clear(out); out.appendChild(h("p", { class: "error" }, err.message || "Could not answer.")); }

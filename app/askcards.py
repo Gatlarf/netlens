@@ -209,3 +209,35 @@ def build(results: list[tuple[str, dict]]) -> list[dict]:
             seen.add(key)
             out.append(c)
     return out[-MAX_CARDS:]
+
+
+# ----------------------------------------------------------------------------- follow-up questions (buttons under the answer)
+DISK_METRICS = {"disk_pct", "disk_free_b"}
+MORE_ABOUT = {"mem_pct": "memory", "swap_pct": "memory", "cpu_pct": "processor", "load1": "processor"}
+
+
+def followups(results: list[tuple[str, dict]]) -> list[str]:
+    """Questions worth asking next, as ready-made buttons: the answer says WHICH machine has a full disk, the button asks WHAT is using the space.
+    Each is a question the built-in logic and the language model can both answer with the tools that exist (storage_use, host_activity)."""
+    out: list[str] = []
+
+    def add(text: str) -> None:
+        if text not in out:
+            out.append(text)
+
+    for tool, r in reversed(results[-2:]):
+        if not isinstance(r, dict) or r.get("error"):
+            continue
+        devices: list[tuple[str, str]] = []               # (kind, device)
+        if tool == "metric" and r.get("metric") in DISK_METRICS | set(MORE_ABOUT):
+            kind = "disk" if r["metric"] in DISK_METRICS else MORE_ABOUT[r["metric"]]
+            devices = [(kind, v["device"]) for v in r.get("values") or [] if v.get("device")]
+        elif tool == "disks":
+            devices = [("disk", d["device"]) for d in r.get("filling_up") or []]
+        elif tool == "health" and r.get("metric") in ("disk_pct", "mem_pct", "cpu_pct"):
+            kind = {"disk_pct": "disk", "mem_pct": "memory", "cpu_pct": "processor"}[r["metric"]]
+            devices = [(kind, x["device"]) for x in r.get("readings") or []]
+        for kind, device in devices[:2]:
+            name = _t(device, 60)
+            add(f"What is using the disk space on {name}?" if kind == "disk" else f"What is using the {kind} on {name}?")
+    return out[:3]

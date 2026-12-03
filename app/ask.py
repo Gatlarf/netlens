@@ -444,6 +444,7 @@ def system_prompt() -> str:
             "- Copy names and numbers exactly as they appear in the results. If a result is a list, mention every item that matters; say \"only\" only when the list has one item. Round long numbers to one decimal.\n"
             "- The user cares about problems that matter: always-on devices (servers, routers, switches, NAS, cameras ...), services and network faults. The tools already leave out phones, tablets and other devices that come and go; never bring them up yourself.\n"
             "- Answer in the language of the question, in a few plain sentences.\n"
+            "- Never end with an offer or a question such as 'I can check ... if you want': the user cannot reply. If a tool could answer the follow-up, call it now and put the result in the answer. For what uses the disk space of a host use storage_use; for what uses processor or memory use host_activity. If that tool says it has no data (the probes are off), say so in one sentence and name the setting.\n"
             "- A question about SEVERAL systems (\"which systems/hosts have ...\") needs a tool that covers all of them, not one that looks at a single host. Read the tool descriptions for the words of the question (errors, drops, packets, interface, disk, temperature ...) and try the closest tool before you give up; a loose or vaguely worded question still has a nearest tool.\n"
             '- Only when you have tried a fitting tool and it holds nothing about the question, answer exactly: {"answer": "The data does not tell."} Say what you did look at when the result was empty, e.g. none of the N systems has any.\n'
             "- Names such as <device1> or <ip2> are placeholders: write them exactly as they are.\n"
@@ -551,6 +552,9 @@ def answer(conn: sqlite3.Connection, question: str, now: datetime | None = None,
         cards = askcards.build(results)
         if cards:
             got["cards"] = cards
+        more = askcards.followups(results)
+        if more:
+            got["followups"] = more
     asklog.record(conn, question, got)                  # what could not be answered is kept for the administrator
     return got
 

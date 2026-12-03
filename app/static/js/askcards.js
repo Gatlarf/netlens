@@ -62,3 +62,9 @@ export function renderCards(cards) {
   const parts = (Array.isArray(cards) ? cards : []).map((c) => { try { return DRAW[c.type] ? DRAW[c.type](c) : null; } catch (e) { return null; } }).filter(Boolean);
   return parts.length ? h("div", { class: "ac" }, ...parts) : null;
 }
+
+/** Ready-made next questions as small buttons; `onAsk(question)` asks one. Null when there are none. */
+export function renderFollowups(questions, onAsk) {
+  const list = (Array.isArray(questions) ? questions : []).filter((q) => typeof q === "string" && q).slice(0, 3);
+  return list.length ? h("div", { class: "ac-next" }, ...list.map((q) => h("button", { type: "button", class: "btn ghost", onclick: () => onAsk(q) }, q))) : null;
+}
