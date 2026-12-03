@@ -37,6 +37,10 @@ MAX_SERIES = 60                      # series read per question: every one costs
 STALE_S = 2 * 86400
 
 
+GRAPH_SERIES = 4
+GRAPH_POINTS = 60
+
+
 def pick_metric(text: str) -> str | None:
     text = (text or "").strip().lower()
     if text in METRICS:
@@ -125,7 +129,7 @@ def t_metric(conn, args, now=None) -> dict:
     higher = str(args.get("order") or "highest").lower() not in ("lowest", "asc", "smallest", "least")
     rows.sort(key=lambda x: -(x[1]["last"] or 0) if higher else (x[1]["last"] or 0))
     limit = max(1, min(int(args.get("limit") or 10), 20)) if str(args.get("limit") or "").isdigit() else 10
-    out, checked = [], 0
+    out, checked, meta = [], 0, []
     for did, r in rows[:MAX_SERIES]:
         full = metric == "uptime_s" or len(out) < limit or bool(needle)
         row = {"device": names.get(did), "label": r["label"] or None, "latest": _show(metric, r["last"]), "unit": METRICS[metric][2]}
@@ -135,12 +139,23 @@ def t_metric(conn, args, now=None) -> dict:
             if st:
                 row["period"] = st
         out.append(row)
+        meta.append((did, r["label"] or ""))
     if metric == "uptime_s":
         rebooted = [{"device": r["device"], **{k: r["period"][k] for k in ("reboots", "rebooted_at")}} for r in out if r.get("period", {}).get("reboots")]
         return {"metric": metric, "what": METRICS[metric][0], "days": days, "devices_read": len(out), "rebooted": rebooted, "uptime_days": [{k: r[k] for k in ("device", "latest")} for r in out[:limit]],
                 "note": "uptime is counted since the last start; a drop in the stored counter is a reboot. Only devices whose uptime is read (SNMP, host monitor) are listed."}
-    return {"metric": metric, "what": METRICS[metric][0], "days": days, "devices_read": len(rows), "values": out[:limit if not needle else MAX_SERIES],
-            "note": "latest is the newest stored reading; period is the minimum, average and maximum over the days asked."}
+    result = {"metric": metric, "what": METRICS[metric][0], "days": days, "devices_read": len(rows), "values": out[:limit if not needle else MAX_SERIES],
+              "note": "latest is the newest stored reading; period is the minimum, average and maximum over the days asked."}
+    if needle or len(out) <= GRAPH_SERIES:                    # for the graph card (never sent to the model): the history of the few series the answer is about
+        graph = []
+        for row, (did, lab) in list(zip(out, meta))[:GRAPH_SERIES]:
+            q = store.query("device", did, metric, lab, span=span, end=end, points=GRAPH_POINTS)
+            pts = [[p[0], round(_show(metric, p[1]), 2)] for p in q["points"] if p[1] is not None]
+            if len(pts) >= 3:
+                graph.append({"label": " ".join(x for x in (row["device"], row["label"]) if x), "points": pts})
+        if graph:
+            result["_graph"] = {"title": METRICS[metric][0].capitalize(), "unit": METRICS[metric][2], "series": graph, "start": end - span, "end": end}
+    return result
 
 
 def t_host_findings(conn, args, now=None) -> dict:

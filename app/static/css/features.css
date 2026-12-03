@@ -1064,3 +1064,16 @@ details.exposure-item > :not(summary), .config-change > :not(summary) { margin-l
 .ac-table td { padding: 2px 8px 2px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
 .ac-table tr.ac-bad td:last-child { color: var(--bad); }
 @media (max-width: 700px) { .ac-bar { grid-template-columns: minmax(60px, 34%) minmax(30px, 1fr) auto; } }
+.ac-graph { width: 100%; height: auto; max-height: 130px; display: block; }
+.ac-grid { stroke: var(--border); stroke-width: 1; }
+.ac-axis { fill: var(--muted); font-size: 8px; }
+.ac-line { stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ac-line.ac-s0, .ac-legend i.ac-s0 { stroke: var(--accent); background: var(--accent); }
+.ac-line.ac-s1, .ac-legend i.ac-s1 { stroke: var(--warn); background: var(--warn); }
+.ac-line.ac-s2, .ac-legend i.ac-s2 { stroke: var(--ok); background: var(--ok); }
+.ac-line.ac-s3, .ac-legend i.ac-s3 { stroke: #a855f7; background: #a855f7; }
+.ac-legend { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 2px; font-size: 0.78rem; }
+.ac-legend li { display: grid; grid-template-columns: 10px 1fr auto; gap: 6px; align-items: center; }
+.ac-legend i { width: 10px; height: 3px; border-radius: 2px; }
+.ac-legend span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-legend b { color: var(--muted); font-weight: 500; }

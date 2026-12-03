@@ -234,3 +234,27 @@ def test_card_builders_cut_long_lists_and_survive_odd_results():
     assert len(card["items"]) == askcards.MAX_ROWS and card["more"] == 12
     assert askcards.build([("offline_now", {"error": "x"}), ("nonsense", {}), ("health", {"metric": "service_stopped"}), ("device", {"proxy_sites": []})]) == []
     assert askcards.build([("availability", {"days": 7, "summary": {}, "least_available": [{"name": "x" * 500, "availability_pct": 90, "outages": 1, "down": "1h"}]})])[-1]["items"][0]["label"].endswith("…")
+
+
+def test_a_reading_over_time_gets_a_graph_card_and_the_model_never_sees_the_points(conn, monkeypatch):
+    from app import ask_data, askcards
+    base = int(NOW.timestamp()) - 600 * 11
+    points = [[base + 600 * i, 70.0 + i, None, None] for i in range(12)]
+
+    class Store:
+        def metrics_of_many(self, entity, ids):
+            return {2: [{"metric": "disk_pct", "label": "/home", "last": 81.0, "last_ts": base + 600 * 11}]}
+
+        def query(self, *a, **k):
+            return {"points": points, "step": 600}
+    monkeypatch.setattr("app.tsdb.for_conn", lambda c: Store())
+    r = ask_data.t_metric(conn, {"metric": "disk", "device": "printer"}, NOW)
+    card = askcards.build([("metric", r)])[0]
+    assert card["type"] == "graph" and card["unit"] == "%" and card["series"][0]["label"] == "printer /home" and len(card["series"][0]["points"]) == 12
+    seen = []
+    replies = iter([json.dumps({"tool": "metric", "args": {"metric": "disk", "device": "printer"}}), json.dumps({"answer": "81% full."})])
+    def model(messages):
+        seen.append(messages[-1]["content"])
+        return next(replies)
+    a = ask.answer(conn, "how full is the printer disk", NOW, ask=model)
+    assert any(c["type"] == "graph" for c in a["cards"]) and not any("_graph" in m or "points" in m for m in seen)

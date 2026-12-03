@@ -531,7 +531,7 @@ def _ask_model(conn, question: str, names: list[str], now, ask) -> dict | None:
         finally:
             _FOR_MODEL.reset(token)
         seen.append((tool, result))
-        text = hide(json.dumps(result, default=str))[:MAX_RESULT]
+        text = hide(json.dumps({k: v for k, v in result.items() if not str(k).startswith("_")}, default=str))[:MAX_RESULT]     # "_" keys are for the cards only
         messages += [{"role": "assistant", "content": json.dumps({"tool": tool, "args": doc.get("args") or {}})}, {"role": "user", "content": "Result of " + tool + ":\n" + text}]
     return None
 

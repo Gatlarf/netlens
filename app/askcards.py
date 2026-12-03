@@ -8,6 +8,7 @@ Card types
   stats  {"items": [{"label", "value", "tone"}]}                        a row of big numbers
   bars   {"title", "items": [{"label", "value", "max", "text", "tone"}]} a ranked list with bars
   list   {"title", "items": [{"text", "sub", "tone"}], "more": N}       short lines (problems, incidents)
+  graph  {"title", "unit", "start", "end", "series": [{"label", "points": [[t, v]]}]}   a line graph of a reading over time (at most 4 lines, 60 points)
   table  {"title", "columns": [...], "rows": [[...]], "more": N}        devices
 `tone` is "ok", "warn", "bad" or absent. Lists are cut to a few rows (`more` tells how many are left); long texts are cut.
 """
@@ -175,9 +176,17 @@ def _device(r: dict) -> list:
     return out
 
 
+def _metric(r: dict) -> list:
+    g = r.get("_graph")
+    if not isinstance(g, dict):
+        return []
+    series = [{"label": _t(x["label"], 60), "points": [[int(t), v] for t, v in x["points"][-60:]]} for x in g.get("series") or [] if len(x.get("points") or []) >= 3][:4]
+    return [{"type": "graph", "title": _t(g.get("title"), 60), "unit": _t(g.get("unit"), 12), "start": g.get("start"), "end": g.get("end"), "series": series}] if series else []
+
+
 BUILDERS: dict[str, Callable[[dict], list]] = {
     "overview": _overview, "offline_now": _offline_now, "availability": _availability, "response_times": _response_times, "disks": _disks, "health": _health,
-    "incidents": _incidents, "services": _services, "new_devices": _new_devices, "search_devices": _search_devices, "counts": _counts, "device": _device,
+    "incidents": _incidents, "services": _services, "new_devices": _new_devices, "search_devices": _search_devices, "counts": _counts, "device": _device, "metric": _metric,
 }
 
 
