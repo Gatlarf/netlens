@@ -28,6 +28,14 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 PUBLIC_KEY = "zy4IfCAsy2K7_Ev5ni9HgAFw1P4JOEKpBjWcCbXvKKM"
 PREFIX = "NLK1"
+# Keys are checked offline, so a withdrawn key can only be refused by its id. These ids are not secret; they are keys that were replaced.
+WITHDRAWN_IDS = frozenset(
+    {
+        "05375dc8-7dfc-4952-80cd-9c59fbd593e4",
+        "c426c41f-8424-4f91-9de4-c302fdad6250",
+        "7a3256e3-42f0-4d2f-a9e3-bdbcf3fd4af0",
+    }
+)
 KEY_SETTING = "licence.key"
 TRIAL_SETTING = "licence.trial_started"
 SEEN_SETTING = "licence.seen"
@@ -71,6 +79,8 @@ def parse(token: str, public_key: str | None = None) -> dict[str, Any]:
         raise LicenceError("this is not a valid Netlens licence key") from None
     if not isinstance(payload, dict) or payload.get("edition") not in EDITIONS or payload.get("edition") == "free":
         raise LicenceError("this is not a valid Netlens licence key")
+    if payload.get("id") in WITHDRAWN_IDS:
+        raise LicenceError("this licence key has been withdrawn; ask for a new one")
     return payload
 
 

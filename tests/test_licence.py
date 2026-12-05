@@ -67,6 +67,13 @@ def test_keys_are_checked(conn):
         licence.parse(".".join(tampered))
 
 
+def test_a_withdrawn_key_is_refused(conn, monkeypatch):
+    assert licence.parse(key())["id"] == "abc"
+    monkeypatch.setattr(licence, "WITHDRAWN_IDS", frozenset({"abc"}))
+    with pytest.raises(licence.LicenceError, match="withdrawn"):
+        licence.parse(key())
+
+
 def test_editions_and_site_counts(conn):
     assert licence.install(conn, key("business"), NOW)["sites"] == 10
     assert licence.install(conn, key("enterprise"), NOW)["sites"] is None
