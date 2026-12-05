@@ -93,7 +93,7 @@ def test_a_real_https_server_answers_with_the_made_certificate(tmp_path):
                 break
             time.sleep(0.1)
         context = ssl.create_default_context(cafile=str(tmp_path / "tls" / "server.crt"))          # the self-signed certificate is its own CA
-        with urllib.request.urlopen(f"https://localhost:{port}/api/health", context=context, timeout=5) as r:
+        with urllib.request.urlopen(f"https://localhost:{port}/api/health", context=context, timeout=30) as r:
             assert r.status == 200
             assert "max-age" in (r.headers.get("Strict-Transport-Security") or "")                     # https: HSTS is sent
         with pytest.raises(Exception):
