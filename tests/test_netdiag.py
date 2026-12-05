@@ -53,8 +53,8 @@ def titles(result, level=None):
 
 
 def test_the_route_is_read_from_ip():
-    assert netdiag.parse_route("10.0.20.5 via 192.168.0.1 dev eth0 src 192.168.0.189 uid 1000\n    cache") == {"found": True, "gateway": "192.168.0.1", "dev": "eth0"}
-    assert netdiag.parse_route("192.168.0.9 dev eth0 src 192.168.0.189") == {"found": True, "gateway": None, "dev": "eth0"}
+    assert netdiag.parse_route("10.0.20.5 via 192.168.0.1 dev eth0 src 192.168.0.222 uid 1000\n    cache") == {"found": True, "gateway": "192.168.0.1", "dev": "eth0"}
+    assert netdiag.parse_route("192.168.0.9 dev eth0 src 192.168.0.222") == {"found": True, "gateway": None, "dev": "eth0"}
     assert netdiag.parse_route("") == {"found": False, "gateway": None, "dev": None}
 
 
@@ -71,26 +71,26 @@ def test_no_route(db):
 
 
 def test_the_gateway_is_down(db):
-    r = run(db, "10.0.20.0/24", set(), "10.0.20.1 via 192.168.0.1 dev eth0 src 192.168.0.189")
+    r = run(db, "10.0.20.0/24", set(), "10.0.20.1 via 192.168.0.1 dev eth0 src 192.168.0.222")
     assert "The gateway 192.168.0.1 does not answer" in titles(r, "bad")
     assert r["route"]["gateway"] == "192.168.0.1" and r["route"]["gateway_answers"] is False
 
 
 def test_a_route_and_a_gateway_but_nothing_answers_is_a_filter_problem(db):
-    r = run(db, "10.0.20.0/24", {"192.168.0.1"}, "10.0.20.1 via 192.168.0.1 dev eth0 src 192.168.0.189")
+    r = run(db, "10.0.20.0/24", {"192.168.0.1"}, "10.0.20.1 via 192.168.0.1 dev eth0 src 192.168.0.222")
     assert titles(r, "bad") == ["A route exists, the gateway answers, but none of the known devices does"]
     assert "firewall" in r["findings"][-1]["text"]
     assert [p["answered"] for p in r["probes"]] == [False, False, False]
 
 
 def test_a_reachable_network(db):
-    r = run(db, "10.0.20.0/24", {"192.168.0.1", "10.0.20.1", "10.0.20.5"}, "10.0.20.1 via 192.168.0.1 dev eth0 src 192.168.0.189")
+    r = run(db, "10.0.20.0/24", {"192.168.0.1", "10.0.20.1", "10.0.20.5"}, "10.0.20.1 via 192.168.0.1 dev eth0 src 192.168.0.222")
     assert titles(r, "ok") == ["2 of 3 known devices answer now"] and not titles(r, "bad")
     assert {p["ip"]: p["answered"] for p in r["probes"]} == {"10.0.20.1": True, "10.0.20.5": True, "10.0.20.6": False}
 
 
 def test_a_directly_connected_network_that_is_silent_points_at_the_vlan(db):
-    r = run(db, "192.168.0.0/24", set(), "192.168.0.9 dev eth0 src 192.168.0.189")
+    r = run(db, "192.168.0.0/24", set(), "192.168.0.9 dev eth0 src 192.168.0.222")
     assert titles(r, "bad") == ["Nothing answers on a directly connected network"] and "trunk" in r["findings"][-1]["text"]
     assert "This network is directly connected" in titles(r, "info")
 

@@ -85,8 +85,8 @@ def test_host_network_state_restarts_and_exposure(docker):
 
 
 def test_a_macvlan_container_is_matched_to_the_scanned_device(docker):
-    out = validate_output("hypervisor", plugin.fetch(config(docker.url + "=192.168.0.189")))
-    devices = [{"id": 1, "mac": "aa:aa:aa:aa:aa:01", "ips": ["192.168.0.189"]}, {"id": 2, "mac": LAN_MAC, "ips": ["192.168.0.50"]},
+    out = validate_output("hypervisor", plugin.fetch(config(docker.url + "=192.168.0.222")))
+    devices = [{"id": 1, "mac": "aa:aa:aa:aa:aa:01", "ips": ["192.168.0.222"]}, {"id": 2, "mac": LAN_MAC, "ips": ["192.168.0.50"]},
                {"id": 3, "mac": "aa:bb:cc:dd:ee:01", "ips": ["192.168.0.51"]}, {"id": 4, "mac": "bb:bb:bb:bb:bb:09", "ips": ["172.17.0.2"]}]
     matched = match_hypervisor(out, devices)
     by_name = {g["name"]: g for g in matched["guests"]}
@@ -97,8 +97,8 @@ def test_a_macvlan_container_is_matched_to_the_scanned_device(docker):
 
 
 def test_a_local_proxy_needs_the_lan_address_of_its_host(docker):
-    out = plugin.fetch(config(docker.url + "=192.168.0.189"))
-    assert out["hosts"][0]["ip"] == "192.168.0.189"
+    out = plugin.fetch(config(docker.url + "=192.168.0.222"))
+    assert out["hosts"][0]["ip"] == "192.168.0.222"
     assert plugin.fetch(config(docker.url))["hosts"][0]["ip"] is None
     assert "own address" in plugin.test(config(docker.url))["message"]
     with pytest.raises(plugin.DockerError, match="not an IPv4"):
@@ -167,11 +167,11 @@ def test_netlens_stores_container_details_and_shows_them(tmp_path):
         app = create_app(load_settings({"NETLENS_TOKEN": "t", "NETLENS_DATA_DIR": str(data)}), db_path=tmp_path / "t.db")
         with TestClient(app, headers={"Authorization": "Bearer t"}) as client:
             conn = connect(tmp_path / "t.db")
-            host = get_or_create_device(conn, "aa:aa:aa:aa:aa:01", "192.168.0.189")
+            host = get_or_create_device(conn, "aa:aa:aa:aa:aa:01", "192.168.0.222")
             lan = get_or_create_device(conn, LAN_MAC, "192.168.0.50")
             conn.commit()
             conn.close()
-            assert client.put("/api/plugins/docker", json={"enabled": True, "config": {"hosts": d.url + "=192.168.0.189", "timeout": 5}}).status_code == 200
+            assert client.put("/api/plugins/docker", json={"enabled": True, "config": {"hosts": d.url + "=192.168.0.222", "timeout": 5}}).status_code == 200
             r = client.post("/api/plugins/docker/sync")
             assert r.status_code == 200 and r.json().get("error") is None, r.text
             info = client.get(f"/api/devices/{host}").json()["virtualization"]
@@ -200,10 +200,10 @@ def test_events_names_and_numbers(tmp_path):
         app = create_app(load_settings({"NETLENS_TOKEN": "t", "NETLENS_DATA_DIR": str(data)}), db_path=tmp_path / "t.db")
         with TestClient(app, headers={"Authorization": "Bearer t"}) as client:
             conn = connect(tmp_path / "t.db")
-            host = get_or_create_device(conn, "aa:aa:aa:aa:aa:01", "192.168.0.189")
+            host = get_or_create_device(conn, "aa:aa:aa:aa:aa:01", "192.168.0.222")
             lan = get_or_create_device(conn, LAN_MAC, "192.168.0.50")
             conn.commit()
-            client.put("/api/plugins/docker", json={"enabled": True, "config": {"hosts": d.url + "=192.168.0.189", "timeout": 5}})
+            client.put("/api/plugins/docker", json={"enabled": True, "config": {"hosts": d.url + "=192.168.0.222", "timeout": 5}})
             _sync(client)
             events = lambda: [r["kind"] for r in conn.execute("SELECT kind FROM events WHERE kind LIKE 'container_%' ORDER BY id")]
             assert events() == []                                              # the first sync only learns the state
@@ -258,9 +258,9 @@ def test_no_image_permission_is_fine():
 
 
 def test_the_server_list_rows_are_the_hosts(docker):
-    rows = {"servers": [{"id": "a", "host": docker.url, "lan": "192.168.0.189"}, {"id": "b", "host": "", "lan": ""}], "timeout": 5}
+    rows = {"servers": [{"id": "a", "host": docker.url, "lan": "192.168.0.222"}, {"id": "b", "host": "", "lan": ""}], "timeout": 5}
     out = plugin.fetch(rows)
-    assert out["hosts"][0]["ip"] == "192.168.0.189" and len(out["hosts"]) == 1
+    assert out["hosts"][0]["ip"] == "192.168.0.222" and len(out["hosts"]) == 1
     with pytest.raises(ValueError, match="at least one"):
         plugin.parse_hosts({"servers": [{"id": "a", "host": ""}]})
     with pytest.raises(plugin.DockerError, match="not an IPv4"):

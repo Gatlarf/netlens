@@ -7,7 +7,7 @@ scrape_configs:
       type: Bearer
       credentials: YOUR_NETLENS_TOKEN
     static_configs:
-      - targets: ["192.168.0.189:8080"]
+      - targets: ["192.168.0.222:8080"]
 
 # Handy alert rules (put them in a rules file):
 # groups:

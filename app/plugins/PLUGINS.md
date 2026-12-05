@@ -385,7 +385,7 @@ warning step before a certificate expires (the later steps are 7, 3 and 1 days a
 ```json
 {
   "proxies": [{"id": "npm", "name": "npm", "ip": "192.168.0.184", "version": "2.15.1", "warnings": []}],
-  "sites": [{"id": "proxy-1", "proxy_id": "npm", "domains": ["media.example.com"], "forward_host": "192.168.0.189", "forward_port": 8096,
+  "sites": [{"id": "proxy-1", "proxy_id": "npm", "domains": ["media.example.com"], "forward_host": "192.168.0.222", "forward_port": 8096,
              "ssl": true, "certificate_id": "1", "cert_expires": "2027-01-31T10:20:30Z"}],
   "certificates": [{"id": "1", "proxy_id": "npm", "name": "wildcard", "provider": "letsencrypt", "domains": ["*.example.com"], "expires": "2027-01-31T10:20:30Z"}]
 }

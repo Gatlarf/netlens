@@ -270,8 +270,8 @@ def test_both_uninstallers_are_offered_and_the_windows_one_parses(tmp_path):
 def test_the_windows_script_carries_its_settings_and_the_ssh_server_is_opt_in():
     t = installer.windows_script("install", "netlens-ro", CA, enable_sshd=False)
     assert "$enableSshd = $false" in t and "@@" not in t and "error the OpenSSH server is not installed" in t and f"@@VERSION@@" not in t and f"installed_version={scripts.SCRIPT_VERSION}" in t
-    on = installer.windows_script("install", "netlens-ro", CA, enable_sshd=True, allow_from="192.168.0.189")
-    assert "$enableSshd = $true" in on and "$allowFrom = '192.168.0.189'" in on and "AllowUsers" in on and "PasswordAuthentication no" in on and "Add-WindowsCapability" in on
+    on = installer.windows_script("install", "netlens-ro", CA, enable_sshd=True, allow_from="192.168.0.222")
+    assert "$enableSshd = $true" in on and "$allowFrom = '192.168.0.222'" in on and "AllowUsers" in on and "PasswordAuthentication no" in on and "Add-WindowsCapability" in on
     assert "$deferRestart = $true" in installer.windows_script("check", "x", CA, defer_restart=True)
 
 

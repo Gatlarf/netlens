@@ -35,7 +35,7 @@ def db(tmp_path):
     init_db(conn)
     ids = {
         "proxy": get_or_create_device(conn, "aa:00:00:00:00:84", "192.168.0.184"),      # the host NPM runs on
-        "docker": get_or_create_device(conn, "aa:00:00:00:00:89", "192.168.0.189"),     # another Docker host
+        "docker": get_or_create_device(conn, "aa:00:00:00:00:89", "192.168.0.222"),     # another Docker host
         "nas": get_or_create_device(conn, "aa:00:00:00:00:50", "192.168.0.50"),
         "wiki": get_or_create_device(conn, "aa:00:00:00:00:60", "192.168.0.60"),
         "lan": get_or_create_device(conn, "02:42:c0:a8:00:70", "192.168.0.70"),         # a macvlan container
@@ -65,21 +65,21 @@ def match(conn, ids, host, port, **kw):
 # ---------------------------------------------------------------- finding what a site leads to
 def test_an_address_and_a_published_port_find_the_container(db):
     conn, ids = db
-    found = match(conn, ids, "192.168.0.189", 8096)
+    found = match(conn, ids, "192.168.0.222", 8096)
     assert (found["name"], found["plugin_id"], found["device_id"], found["how"]) == ("jellyfin", "docker", ids["docker"], "published port 8096")
 
 
 def test_an_address_without_a_matching_port_is_the_host_itself(db):
     conn, ids = db
-    found = match(conn, ids, "192.168.0.189", 22)
+    found = match(conn, ids, "192.168.0.222", 22)
     assert found["guest_id"] is None and found["device_id"] == ids["docker"] and found["how"] == "address"
     assert match(conn, ids, "192.168.0.50", 80)["device_id"] == ids["nas"]
 
 
 def test_a_port_bound_to_another_address_or_a_stopped_container_does_not_count(db):
     conn, ids = db
-    assert match(conn, ids, "192.168.0.189", 9000)["guest_id"] is None          # bound to 127.0.0.1 on that host
-    assert match(conn, ids, "192.168.0.189", 9100)["guest_id"] is None          # the container is not running
+    assert match(conn, ids, "192.168.0.222", 9000)["guest_id"] is None          # bound to 127.0.0.1 on that host
+    assert match(conn, ids, "192.168.0.222", 9100)["guest_id"] is None          # the container is not running
 
 
 def test_a_container_with_its_own_address_is_found_by_that_address(db):
@@ -120,7 +120,7 @@ def test_redirections_and_404_hosts_lead_nowhere_but_streams_do(db):
 # ---------------------------------------------------------------- storing a sync
 def test_a_sync_stores_the_sites_with_their_targets(db):
     conn, ids = db
-    data = output(site("1", ["media.example.com"], "192.168.0.189", 8096, ssl=True, certificate_id="9", cert_expires="2026-12-31T00:00:00Z"),
+    data = output(site("1", ["media.example.com"], "192.168.0.222", 8096, ssl=True, certificate_id="9", cert_expires="2026-12-31T00:00:00Z"),
                   site("2", ["lost.example.com"], "10.9.9.9", 80), site("3", ["*.example.com"], "192.168.0.50", 80, enabled=False))
     summary = sites.apply_proxy(conn, "npm", data, {"create_checks": False}, NOW)
     assert (summary["sites"], summary["sites_matched"], summary["proxies"]) == (3, 2, 1)
@@ -128,13 +128,13 @@ def test_a_sync_stores_the_sites_with_their_targets(db):
     assert listing["1"]["target_container"] and listing["1"]["target_name"] == "jellyfin" and listing["1"]["target_device_id"] == ids["docker"]
     assert listing["1"]["proxy_device_id"] == ids["proxy"] and listing["1"]["cert_days"] == sites._cert_days("2026-12-31T00:00:00Z", datetime.now(timezone.utc)) and listing["1"]["ssl"]
     assert listing["2"]["target_device_id"] is None
-    sites.apply_proxy(conn, "npm", output(site("1", ["media.example.com"], "192.168.0.189", 8096)), {"create_checks": False}, NOW)      # a site that is gone is gone
+    sites.apply_proxy(conn, "npm", output(site("1", ["media.example.com"], "192.168.0.222", 8096)), {"create_checks": False}, NOW)      # a site that is gone is gone
     assert [s["id"] for s in sites.list_sites(conn)] == ["1"]
 
 
 def test_the_device_pages_know_what_they_publish_and_serve(db):
     conn, ids = db
-    sites.apply_proxy(conn, "npm", output(site("1", ["media.example.com"], "192.168.0.189", 8096), site("2", ["nas.example.com"], "192.168.0.50", 80)), {"create_checks": False}, NOW)
+    sites.apply_proxy(conn, "npm", output(site("1", ["media.example.com"], "192.168.0.222", 8096), site("2", ["nas.example.com"], "192.168.0.50", 80)), {"create_checks": False}, NOW)
     docker = sites.device_sites(conn, ids["docker"])
     assert [s["id"] for s in docker["published"]] == ["1"] and docker["serves"] == []
     proxy = sites.device_sites(conn, ids["proxy"])
@@ -200,7 +200,7 @@ def checks(conn):
 
 def test_every_enabled_site_gets_a_check_through_the_proxy(db):
     conn, ids = db
-    data = output(site("1", ["media.example.com", "alt.example.com"], "192.168.0.189", 8096, ssl=True), site("2", ["plain.example.com"], "192.168.0.50", 80),
+    data = output(site("1", ["media.example.com", "alt.example.com"], "192.168.0.222", 8096, ssl=True), site("2", ["plain.example.com"], "192.168.0.50", 80),
                   site("3", ["*.example.com"], "192.168.0.50", 80), site("4", ["off.example.com"], "192.168.0.50", 80, enabled=False), site("5", ["x.example.com"], "", None, type="dead"))
     assert sites.apply_proxy(conn, "npm", data, {}, NOW)["checks"] == 2
     got = checks(conn)
@@ -212,16 +212,16 @@ def test_every_enabled_site_gets_a_check_through_the_proxy(db):
 
 def test_checks_follow_the_list_and_keep_what_the_user_changed(db):
     conn, _ = db
-    data = output(site("1", ["media.example.com"], "192.168.0.189", 8096, ssl=True), site("2", ["plain.example.com"], "192.168.0.50", 80))
+    data = output(site("1", ["media.example.com"], "192.168.0.222", 8096, ssl=True), site("2", ["plain.example.com"], "192.168.0.50", 80))
     sites.apply_proxy(conn, "npm", data, {"check_interval": 120}, NOW)
     conn.execute("UPDATE service_checks SET interval_s = 30, enabled = 0, last_up = 1 WHERE source = 'npm:npm:1'")
     conn.execute("INSERT INTO service_checks (name, kind, host, port, created) VALUES ('mine', 'tcp', 'x', 22, 'now')")
-    sites.apply_proxy(conn, "npm", output(site("1", ["moved.example.com"], "192.168.0.189", 8096, ssl=True)), {"check_interval": 120}, NOW)
+    sites.apply_proxy(conn, "npm", output(site("1", ["moved.example.com"], "192.168.0.222", 8096, ssl=True)), {"check_interval": 120}, NOW)
     got = checks(conn)
     assert set(got) - {None} == {"npm:npm:1"} and got[None]["name"] == "mine"                        # the other site's check is gone, the user's own stays
     assert got["npm:npm:1"]["host"] == "moved.example.com" and got["npm:npm:1"]["interval_s"] == 30 and got["npm:npm:1"]["enabled"] == 0
     assert got["npm:npm:1"]["last_up"] is None                                                       # a new target starts a new history
-    sites.apply_proxy(conn, "npm", output(site("1", ["moved.example.com"], "192.168.0.189", 8096, ssl=True)), {"create_checks": False}, NOW)
+    sites.apply_proxy(conn, "npm", output(site("1", ["moved.example.com"], "192.168.0.222", 8096, ssl=True)), {"create_checks": False}, NOW)
     assert set(checks(conn)) == {None}
 
 
@@ -328,7 +328,7 @@ def test_site_domains_become_aliases_and_the_plan_makes_cnames_in_known_zones(db
     from app.dns.service import load_aliases
 
     conn, ids = db
-    sites.apply_proxy(conn, "npm", output(site("1", ["media.home.example.com", "*.home.example.com", "shop.public.org"], "192.168.0.189", 8096),
+    sites.apply_proxy(conn, "npm", output(site("1", ["media.home.example.com", "*.home.example.com", "shop.public.org"], "192.168.0.222", 8096),
                                           site("2", ["gone.home.example.com"], "192.168.0.50", 80, enabled=False), site("3", ["old.home.example.com"], "", None, type="redirect")), {"create_checks": False}, NOW)
     assert load_aliases(conn, containers=False, sites=False) == []
     aliases = load_aliases(conn, containers=False, sites=True)
@@ -394,7 +394,7 @@ def test_certificates_are_counted_once_and_reach_the_summary_and_the_metrics(db)
     from app.stats import summary
 
     conn, _ = db
-    data = output(site("1", ["a.example.com"], "192.168.0.189", 8096, ssl=True, certificate_id="1", cert_name="wildcard", cert_expires=stamp(5)),
+    data = output(site("1", ["a.example.com"], "192.168.0.222", 8096, ssl=True, certificate_id="1", cert_name="wildcard", cert_expires=stamp(5)),
                   site("2", ["b.example.com"], "192.168.0.50", 80, ssl=True, certificate_id="1", cert_name="wildcard", cert_expires=stamp(5)),
                   site("3", ["c.example.com"], "192.168.0.50", 80, ssl=True, certificate_id="2", cert_name="old", cert_expires=stamp(-3)),
                   site("4", ["d.example.com"], "192.168.0.50", 80, ssl=True, certificate_id="3", cert_name="fine", cert_expires=stamp(90)),

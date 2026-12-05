@@ -46,7 +46,7 @@ def _clean_url(text):
 
 class Host:
     def __init__(self, url, verify_tls=True, timeout=15):
-        url, _, lan = url.partition("=")       # "http://127.0.0.1:2375=192.168.0.189": the proxy is local, the host's LAN address is after "="
+        url, _, lan = url.partition("=")       # "http://127.0.0.1:2375=192.168.0.222": the proxy is local, the host's LAN address is after "="
         self.lan_ip = _ipv4(lan) if lan else None
         if lan and not self.lan_ip:
             raise DockerError(f"{lan!r} after '=' is not an IPv4 address")
