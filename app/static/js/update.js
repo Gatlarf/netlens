@@ -68,7 +68,7 @@ export async function buildUpdateCard() {
       ["Your own docker-compose.yml", "docker compose pull netlens && docker compose up -d netlens"],
       ["Portainer", "open the stack and press Update the stack with Re-pull image switched on"],
       ["Synology", "Container Manager → Project → netlens → Action → Build"],
-      ["docker run", "docker pull ghcr.io/gatlarf/netlens:latest, then remove and start the container again with the same options"],
+      ["docker run", "docker pull ghcr.io/codeshrimp-dev/netlens:latest, then remove and start the container again with the same options"],
     ]) how.appendChild(h("li", {}, `${where}: `, what.startsWith("docker ") ? h("code", {}, what) : what));
     card.appendChild(how);
     card.appendChild(h("p", { class: "hint" }, "Plugins are the exception: update those under Settings → Plugin store, no new image needed. Take a backup first under Settings → Backup & restore if you like."));

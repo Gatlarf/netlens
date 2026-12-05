@@ -13,7 +13,7 @@
 
 services:
   netlens:
-    image: ghcr.io/gatlarf/netlens:latest
+    image: ghcr.io/codeshrimp-dev/netlens:latest
     container_name: netlens
     restart: unless-stopped
     # Host networking is required to see the devices on your network (ARP, mDNS, SSDP). The web page is on port 8080 of this device.

@@ -7,7 +7,7 @@
 
 services:
   netlens-demo:
-    image: ghcr.io/gatlarf/netlens:${NETLENS_IMAGE_TAG:-latest}
+    image: ghcr.io/codeshrimp-dev/netlens:${NETLENS_IMAGE_TAG:-latest}
     container_name: netlens-demo
     restart: unless-stopped
     ports:

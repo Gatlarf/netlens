@@ -7,7 +7,7 @@ wrote it or may share it.
 
 ## Ways to help
 
-* **Report a bug or ask a question**: open an [issue](https://github.com/Gatlarf/netlens/issues/new/choose) and pick a template.
+* **Report a bug or ask a question**: open an [issue](https://github.com/codeshrimp-dev/netlens/issues/new/choose) and pick a template.
   The version (Settings → About) and your install method make a report much easier to act on. Leave passwords, tokens and
   the addresses of other people out of logs and screenshots.
 * **Suggest a feature**: describe the problem you have first, then the change you would like. Small, focused ideas move fastest.
@@ -28,7 +28,7 @@ fit, for example a feature that needs a new dependency or changes what Netlens s
 You need Python 3.12 and, for scan tests, nothing else (no real network or nmap is needed).
 
 ```bash
-git clone https://github.com/Gatlarf/netlens.git && cd netlens
+git clone https://github.com/codeshrimp-dev/netlens.git && cd netlens
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
 python -m pytest                                  # the whole suite, about two minutes

@@ -14,11 +14,11 @@ from app.db import get_setting, set_setting, utcnow
 from app.plugins.index import PluginIndexError, http_get, is_newer, version_tuple
 from app.version import VERSION
 
-IMAGE = "gatlarf/netlens"
+IMAGE = "codeshrimp-dev/netlens"
 TOKEN_URL = f"https://ghcr.io/token?scope=repository:{IMAGE}:pull&service=ghcr.io"
 TAGS_URL = f"https://ghcr.io/v2/{IMAGE}/tags/list?n=1000"
-CHANGELOG_URL = "https://github.com/Gatlarf/netlens/blob/main/CHANGELOG.md"
-HOW_TO_URL = "https://github.com/Gatlarf/netlens#updating-to-a-new-version"
+CHANGELOG_URL = "https://github.com/codeshrimp-dev/netlens/blob/main/CHANGELOG.md"
+HOW_TO_URL = "https://github.com/codeshrimp-dev/netlens#updating-to-a-new-version"
 # The project moved to a new GitHub organisation and image name. Builds that are still published under the old name tell their administrators once,
 # but only when the new image really exists (so nobody is sent to an address that is not there yet). Builds under the new name never do.
 LEGACY_IMAGE = "gatlarf/netlens"

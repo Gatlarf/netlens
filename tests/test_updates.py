@@ -134,7 +134,8 @@ def test_running_ahead_of_the_cached_answer_asks_again(conn):
     assert len(reg.calls) > n and r["latest"] == "0.2.50"
 
 
-def test_the_moved_notice_waits_for_the_new_image_and_shows_once(conn):
+def test_the_moved_notice_waits_for_the_new_image_and_shows_once(conn, monkeypatch):
+    monkeypatch.setattr(updates, "IMAGE", updates.LEGACY_IMAGE)             # a build that still carries the old name (the new name no longer shows it)
     reg = Registry([])
     assert updates.moved_notice(conn, getter=reg, now="2026-12-01T10:00:00Z") is None             # the new image is not published yet
     n = len(reg.calls)
@@ -157,7 +158,8 @@ def test_no_moved_notice_when_the_check_is_off_or_on_the_new_image(conn, monkeyp
     assert updates.moved_notice(conn, getter=reg) is None and reg.calls == []
 
 
-def test_the_moved_api_is_for_administrators(tmp_path):
+def test_the_moved_api_is_for_administrators(tmp_path, monkeypatch):
+    monkeypatch.setattr(updates, "IMAGE", updates.LEGACY_IMAGE)
     path = tmp_path / "t.db"
     c = connect(path)
     init_db(c)
@@ -169,3 +171,8 @@ def test_the_moved_api_is_for_administrators(tmp_path):
         assert client.get("/api/moved", headers=AUTH).json()["notice"]["image"] == "ghcr.io/codeshrimp-dev/netlens"
         assert client.post("/api/moved/seen", headers=AUTH).json() == {"ok": True}
         assert client.get("/api/moved", headers=AUTH).json() == {"notice": None}
+
+
+def test_builds_check_the_new_image_name():
+    assert updates.IMAGE == updates.NEW_IMAGE == "codeshrimp-dev/netlens" and updates.LEGACY_IMAGE == "gatlarf/netlens"
+    assert "codeshrimp-dev/netlens" in updates.TAGS_URL and updates.CHANGELOG_URL.startswith("https://github.com/codeshrimp-dev/netlens/")

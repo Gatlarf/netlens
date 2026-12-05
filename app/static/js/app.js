@@ -340,7 +340,7 @@ function showDemo(demo) {
   const again = demo.reset === "off" ? "" : ` The data starts over ${demo.reset === "hourly" ? "every hour" : "every day"}.`;
   banner.textContent = `Demo: everything here is made up, and changes are switched off.${again} `;
   const link = document.createElement("a");
-  link.href = "https://github.com/Gatlarf/netlens";
+  link.href = "https://github.com/codeshrimp-dev/netlens";
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   link.textContent = "Get Netlens";

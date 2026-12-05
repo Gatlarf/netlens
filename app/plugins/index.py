@@ -21,7 +21,7 @@ from app.plugins.categories import category_of
 from app.plugins.contract import API_VERSION, ID_RE, VERSION_RE
 from app.plugins.registry import MAX_ZIP_BYTES
 
-OFFICIAL_URL = "https://raw.githubusercontent.com/Gatlarf/netlens/main/plugin-index/index.json"
+OFFICIAL_URL = "https://raw.githubusercontent.com/codeshrimp-dev/netlens/main/plugin-index/index.json"
 SCHEMA = 1
 MAX_INDEX_BYTES = 2 * 1024 * 1024
 MAX_PLUGINS = 500

@@ -2,6 +2,11 @@
 
 The version is `<major.minor from VERSION>.<commits since VERSION last changed>` (`contrib/version.sh`). Each heading below is a release: it covers every build from that number up to the next heading. A leading ★ marks a notable change; those are what the "What's new" popup shows after an update. Netlens reads this file for Settings → About → Changelog, so keep the format (`## 0.2.N — date`, `### Added|Changed|Fixed`, `- ★ **Title**: text`).
 
+## 0.4.487 — 2026-12-05
+
+### Changed
+- ★ **Netlens has a new home**: the code and the container image now live at `github.com/codeshrimp-dev/netlens` and `ghcr.io/codeshrimp-dev/netlens`. New installations should use the new image name (compose files and README are updated). Installations that still pull `ghcr.io/gatlarf/netlens` keep receiving every build for about six months, so nothing breaks; change the image line when it suits you. The update check, the changelog link and the plugin index now use the new address (the old addresses redirect).
+
 ## 0.4.483 — 2026-12-03
 
 ### Added

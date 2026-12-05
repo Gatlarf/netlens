@@ -5,7 +5,7 @@ seriously. Thank you for taking the time to report one responsibly.
 
 ## Supported versions
 
-Only the **newest published release** (`ghcr.io/gatlarf/netlens:latest`) receives security fixes. Netlens does not update itself:
+Only the **newest published release** (`ghcr.io/codeshrimp-dev/netlens:latest`) receives security fixes. Netlens does not update itself:
 pull the newest image to get a fix (see [Updating](README.md#updating-to-a-new-version)). Plugins are separate: a fix for a plugin
 is a new plugin release under **Settings → Plugin store**.
 
@@ -14,7 +14,7 @@ is a new plugin release under **Settings → Plugin store**.
 **Please do not open a public issue for a security problem.** Report it privately:
 
 1. Go to the **Security** tab of this repository and press **Report a vulnerability**
-   (<https://github.com/Gatlarf/netlens/security/advisories/new>). Only the maintainers can see it.
+   (<https://github.com/codeshrimp-dev/netlens/security/advisories/new>). Only the maintainers can see it.
 2. Describe what you found, the version (Settings → About), how to reproduce it, and what an attacker gains.
    A short proof of concept helps. Please do not include real passwords, tokens or the data of other people.
 

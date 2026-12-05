@@ -77,7 +77,7 @@ function fillCompat(box, card, compat) {
     list.appendChild(row);
   }
   box.appendChild(list);
-  if (up) box.appendChild(h("p", { class: "hint" }, `To go back: run the Netlens image with the tag ${up.from} (for example gatlarf/netlens:${up.from}) instead of ${up.to}. Plugins you update here keep working with the older Netlens as well when the Plugin store says so.`));
+  if (up) box.appendChild(h("p", { class: "hint" }, `To go back: run the Netlens image with the tag ${up.from} (for example codeshrimp-dev/netlens:${up.from}) instead of ${up.to}. Plugins you update here keep working with the older Netlens as well when the Plugin store says so.`));
   const dismiss = h("button", { type: "button", class: "btn linklike admin-only" }, "Dismiss");
   dismiss.addEventListener("click", async () => {
     try {

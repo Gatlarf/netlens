@@ -348,7 +348,7 @@ def _guests(conn, ids, now) -> None:
         ("docker1", "loki", "grafana/loki:3.1", "running", None, 0, False, [(3100, 3100)]), ("docker1", "vaultwarden", "vaultwarden/server:1.32", "running", "healthy", 0, True, [(80, 8222)]),
         ("docker1", "uptime-kuma", "louislam/uptime-kuma:1", "running", "healthy", 0, False, [(3001, 3001)]), ("docker1", "paperless", "paperlessngx/paperless-ngx:2.12", "running", "healthy", 1, False, [(8000, 8000)]),
         ("docker1", "immich-server", "ghcr.io/immich-app/immich-server:v1.116", "running", "healthy", 0, True, [(2283, 2283)]), ("docker1", "immich-db", "tensorchord/pgvecto-rs:pg14", "running", "healthy", 0, False, []),
-        ("docker1", "homepage", "ghcr.io/gethomepage/homepage:v0.9", "running", None, 0, False, [(3000, 3002)]), ("docker1", "netlens", "ghcr.io/gatlarf/netlens:latest", "running", "healthy", 0, False, [(8080, 8080)]),
+        ("docker1", "homepage", "ghcr.io/gethomepage/homepage:v0.9", "running", None, 0, False, [(3000, 3002)]), ("docker1", "netlens", "ghcr.io/codeshrimp-dev/netlens:latest", "running", "healthy", 0, False, [(8080, 8080)]),
         ("docker1", "whoami", "traefik/whoami:v1.10", "running", None, 0, False, [(80, 8088)]), ("docker1", "dozzle", "amir20/dozzle:v8", "running", None, 0, False, [(8080, 8888)]),
         ("docker1", "ntfy", "binwiederhier/ntfy:v2", "running", "healthy", 0, False, [(80, 8089)]), ("docker1", "changedetection", "dgtlmoon/changedetection.io:0.47", "running", None, 0, True, [(5000, 5000)]),
         ("docker1", "frigate", "ghcr.io/blakeblackshear/frigate:0.14", "running", "healthy", 0, False, [(5000, 5001)]), ("docker1", "mealie", "hkotel/mealie:v1.12", "running", "healthy", 0, False, [(9000, 9925)]),

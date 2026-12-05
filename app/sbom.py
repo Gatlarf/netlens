@@ -193,7 +193,7 @@ def spdx(inv: dict[str, Any] | None = None, now: datetime | None = None) -> dict
     inv = inv or inventory()
     now = now or datetime.now(timezone.utc)
     root = "SPDXRef-Netlens"
-    packages: list[dict[str, Any]] = [{"SPDXID": root, "name": APP_NAME, "versionInfo": inv["version"], "downloadLocation": "https://github.com/Gatlarf/netlens", "filesAnalyzed": False,
+    packages: list[dict[str, Any]] = [{"SPDXID": root, "name": APP_NAME, "versionInfo": inv["version"], "downloadLocation": "https://github.com/codeshrimp-dev/netlens", "filesAnalyzed": False,
                                        "licenseConcluded": "NOASSERTION", "licenseDeclared": "LicenseRef-PolyForm-Noncommercial-1.0.0", "supplier": "Organization: Netlens",
                                        "primaryPackagePurpose": "APPLICATION", "copyrightText": "NOASSERTION"}]
     relationships = [{"spdxElementId": "SPDXRef-DOCUMENT", "relationshipType": "DESCRIBES", "relatedSpdxElement": root}]
@@ -218,7 +218,7 @@ def spdx(inv: dict[str, Any] | None = None, now: datetime | None = None) -> dict
     for o in inv["os"]:
         add(o["name"], o["version"], o["purl"], "NOASSERTION")
     return {"spdxVersion": "SPDX-2.3", "dataLicense": "CC0-1.0", "SPDXID": "SPDXRef-DOCUMENT", "name": f"netlens-{inv['version']}",
-            "documentNamespace": f"https://github.com/Gatlarf/netlens/spdx/{inv['version']}/{uuid.uuid4()}",
+            "documentNamespace": f"https://github.com/codeshrimp-dev/netlens/spdx/{inv['version']}/{uuid.uuid4()}",
             "creationInfo": {"created": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "creators": [f"Tool: netlens-sbom-{inv['version']}"]},
             "hasExtractedLicensingInfos": [{"licenseId": "LicenseRef-PolyForm-Noncommercial-1.0.0", "name": "PolyForm Noncommercial License 1.0.0",
                                             "extractedText": "https://polyformproject.org/licenses/noncommercial/1.0.0/"}],

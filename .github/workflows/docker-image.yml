@@ -1,7 +1,8 @@
 name: Test, build and publish Docker image
 
 # Runs the test suite on every push and pull request. On pushes to main (and v* tags) the
-# image is published to ghcr.io/<owner>/netlens, but only if the tests pass.
+# image is published to ghcr.io/<owner>/netlens, but only if the tests pass. For about six months every build is also copied to the old name ghcr.io/gatlarf/netlens,
+# so installations that still pull the old name keep receiving updates (see the last step; it needs the repository secret GHCR_MIRROR_TOKEN).
 # Version = <major.minor from VERSION file>.<commits since VERSION last changed> (contrib/version.sh), so it rises with every build.
 on:
   push:
@@ -116,3 +117,18 @@ jobs:
         with:
           name: sbom-${{ steps.ver.outputs.version }}
           path: netlens-*.json
+
+      # The old image name (the project lived under a personal account before): the same multi-architecture image, with its attestations, copied tag by tag.
+      # The organisation's own token cannot write to a package of a personal account, hence the token of that account (classic, write:packages only).
+      # Remove this step when the old name is retired (about six months after the move).
+      - name: Mirror to the old image name
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          MIRROR_TOKEN: ${{ secrets.GHCR_MIRROR_TOKEN }}
+        run: |
+          if [ -z "$MIRROR_TOKEN" ]; then echo "GHCR_MIRROR_TOKEN is not set: the old image name is not updated"; exit 1; fi
+          echo "$MIRROR_TOKEN" | docker login ghcr.io -u Gatlarf --password-stdin
+          for tag in latest "$VERSION"; do
+            docker buildx imagetools create -t "ghcr.io/gatlarf/netlens:${tag}" "ghcr.io/${GITHUB_REPOSITORY}:${tag}"
+          done
+          docker logout ghcr.io

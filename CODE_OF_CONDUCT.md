@@ -45,7 +45,7 @@ community in public spaces. This includes the issues, pull requests, discussions
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for
 enforcement through the repository's private reporting form: **Security → Report a vulnerability** at
-<https://github.com/Gatlarf/netlens/security/advisories/new>. It is only visible to the maintainers; say in the first line that
+<https://github.com/codeshrimp-dev/netlens/security/advisories/new>. It is only visible to the maintainers; say in the first line that
 it is a Code of Conduct report. (For a problem in a public thread, you can also flag the comment to GitHub.)
 
 All complaints will be reviewed and investigated promptly and fairly. All community leaders are obligated to respect the privacy

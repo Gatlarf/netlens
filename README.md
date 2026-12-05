@@ -148,7 +148,7 @@ It is a single Docker container (FastAPI backend, SQLite storage, vanilla JavaSc
 Netlens runs as one container. It needs to see your network, so it uses the host's network: install it **on a device that is connected to the
 network you want to scan** (a NAS, a mini PC, a Raspberry Pi, a server), not on Docker Desktop for Mac or Windows. It needs **no `.env` file, no
 folders to create and no token**. The image is published for 64-bit Intel/AMD (amd64) and 64-bit ARM (arm64, for example a Raspberry Pi 3/4/5
-running a 64-bit OS) at `ghcr.io/gatlarf/netlens`; no account is needed to pull it.
+running a 64-bit OS) at `ghcr.io/codeshrimp-dev/netlens`; no account is needed to pull it.
 
 ### Add it to your existing docker-compose.yml (easiest if you already run other containers)
 
@@ -157,7 +157,7 @@ of the same file (create a `volumes:` list if there is none). Nothing else is ne
 
 ```yaml
   netlens:
-    image: ghcr.io/gatlarf/netlens:latest
+    image: ghcr.io/codeshrimp-dev/netlens:latest
     container_name: netlens
     restart: unless-stopped
     network_mode: host          # required to see the devices on your network (ARP, mDNS, SSDP)
@@ -198,7 +198,7 @@ In a compose file `cap_add:` is a line **of the `netlens:` service itself**: the
 ```yaml
 services:                       # the top of the file
   netlens:                      # the name of this container (2 spaces in)
-    image: ghcr.io/gatlarf/netlens:latest
+    image: ghcr.io/codeshrimp-dev/netlens:latest
     container_name: netlens
     restart: unless-stopped
     network_mode: host          # <- same level as "image:"
@@ -254,7 +254,7 @@ Portainer spreads the settings over several tabs under **Advanced container sett
 | Where in Portainer | What to set |
 |---|---|
 | **Name** | `netlens` |
-| **Image** | `ghcr.io/gatlarf/netlens:latest` (no registry login needed; leave *Always pull the image* on) |
+| **Image** | `ghcr.io/codeshrimp-dev/netlens:latest` (no registry login needed; leave *Always pull the image* on) |
 | **Network ports configuration** | leave empty: with the host network the page is on port 8080 of the device itself |
 | **Advanced container settings → Network** tab → *Network* | **host** |
 | **Advanced container settings → Capabilities** tab | a list of switches: turn **NET_RAW** and **NET_ADMIN** to **On**; leave all the others as they are |
@@ -271,7 +271,7 @@ Then press **Deploy the container** and open `http://<this-device>:8080`. Do not
 
 ```bash
 mkdir netlens && cd netlens
-curl -O https://raw.githubusercontent.com/Gatlarf/netlens/main/docker-compose.simple.yml
+curl -O https://raw.githubusercontent.com/codeshrimp-dev/netlens/main/docker-compose.simple.yml
 docker compose -f docker-compose.simple.yml up -d
 ```
 
@@ -283,7 +283,7 @@ re-creating the container. Set `TZ` (for example `TZ=Europe/Brussels` in the env
 ```bash
 docker run -d --name netlens --restart unless-stopped --network host \
   --cap-drop ALL --cap-add NET_RAW --cap-add NET_ADMIN --read-only --tmpfs /tmp \
-  -e TZ=Europe/Brussels -v netlens-data:/data ghcr.io/gatlarf/netlens:latest
+  -e TZ=Europe/Brussels -v netlens-data:/data ghcr.io/codeshrimp-dev/netlens:latest
 ```
 
 ### Synology NAS (DSM 7.2 or newer, Container Manager)
@@ -330,7 +330,7 @@ The Scans page says the same under *What Netlens found inside the container* (`c
 ```yaml
 services:
   netlens:
-    image: ghcr.io/gatlarf/netlens:latest
+    image: ghcr.io/codeshrimp-dev/netlens:latest
     container_name: netlens
     restart: unless-stopped
     network_mode: host
@@ -426,7 +426,7 @@ None of this is needed for a normal install. The repository's own [`docker-compo
 uses the same published image and the same Docker volume as the simple file. Optional settings go in a `.env` file next to it; [`.env.example`](.env.example) lists them.
 
 - **Data in a folder you choose** (for backups with your own tools): set `NETLENS_DATA=/srv/netlens` in `.env`, create the folder and run `sudo chown 10001:10001 /srv/netlens`.
-- **A specific version** instead of the newest: set `NETLENS_IMAGE_TAG=0.3.128` in `.env`, or change the image line to `ghcr.io/gatlarf/netlens:0.3.128`.
+- **A specific version** instead of the newest: set `NETLENS_IMAGE_TAG=0.3.128` in `.env`, or change the image line to `ghcr.io/codeshrimp-dev/netlens:0.3.128`.
 - **Build from source** (developers): `export NETLENS_VERSION="$(sh contrib/version.sh)"`, then
   `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`. Without `NETLENS_VERSION` the app works but reports the version as `dev`.
 
@@ -469,7 +469,7 @@ otherwise Netlens starts empty in a new Docker volume (your old folder is not to
 
 ### Rolling back
 
-If the new version misbehaves, run the previous version by its tag (for example `NETLENS_IMAGE_TAG=0.3.120`, or `ghcr.io/gatlarf/netlens:0.3.120` in your
+If the new version misbehaves, run the previous version by its tag (for example `NETLENS_IMAGE_TAG=0.3.120`, or `ghcr.io/codeshrimp-dev/netlens:0.3.120` in your
 compose file) and, if the data was changed, restore the backup you downloaded under **Settings → Backup & restore**:
 
 ```bash
@@ -567,7 +567,7 @@ Three presets set these for you: **Default** (the original behavior), **Fast** (
 
 ### Version
 
-The header shows the running version. It is `<major.minor from the VERSION file>.<commits since that file last changed>`, so it rises with every commit and every published image, for example `0.4.12`. The pre-built image is tagged with it (`ghcr.io/gatlarf/netlens:0.4.12`) as well as `latest`. Builds from source report `dev` unless you pass `NETLENS_VERSION` as shown under "Updating".
+The header shows the running version. It is `<major.minor from the VERSION file>.<commits since that file last changed>`, so it rises with every commit and every published image, for example `0.4.12`. The pre-built image is tagged with it (`ghcr.io/codeshrimp-dev/netlens:0.4.12`) as well as `latest`. Builds from source report `dev` unless you pass `NETLENS_VERSION` as shown under "Updating".
 
 ### Uptime history
 
@@ -1464,7 +1464,7 @@ It is source-available, not "open source" in the OSI sense.
 
 **Commercial use needs a commercial license.** That includes using it in a business, selling it, bundling it in a product, and
 offering it as a paid or hosted service. To get one, send a private message through the maintainers' form (only they can see it):
-**Security → Report a vulnerability** at <https://github.com/Gatlarf/netlens/security/advisories/new>, start with "Commercial
+**Security → Report a vulnerability** at <https://github.com/codeshrimp-dev/netlens/security/advisories/new>, start with "Commercial
 license" in the first line, and say who you are and what you want to use Netlens for. Exceptions are possible, for example for the
 workplace of someone who helps with the project.
 
